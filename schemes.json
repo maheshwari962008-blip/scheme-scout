@@ -1,0 +1,43 @@
+[
+  {
+    "id": "pudhumai_penn",
+    "name": "Pudhumai Penn (புதுமைப் பெண்)",
+    "benefit": "Rs 1,000 per month during higher education",
+    "rules": [
+      {"field": "gender", "op": "eq", "value": "female", "label": "Girl student"},
+      {"field": "school", "op": "in", "value": ["government", "aided_tamil"], "label": "Classes 6-12 in a Government school, or a Government-Aided school in Tamil medium"},
+      {"field": "continuous", "op": "eq", "value": "yes", "label": "Studied there continuously"},
+      {"field": "higher_ed", "op": "eq", "value": "yes", "label": "Now in higher education"}
+    ],
+    "review_if": {"field": "gender", "value": "transgender", "note": "Transgender students have been reported as included with relaxed conditions. Confirm with the department."},
+    "documents": ["Aadhaar", "School transfer certificate / school study proof", "College bonafide certificate", "Bank passbook"],
+    "source": {"title": "TN Institute of Labour Studies - Schemes", "url": "https://tils.tn.gov.in/schemes", "checked": "2026-12-24"}
+  },
+  {
+    "id": "tamil_pudhalvan",
+    "name": "Tamil Pudhalvan (தமிழ்ப் புதல்வன்)",
+    "benefit": "Rs 1,000 per month during higher education",
+    "rules": [
+      {"field": "gender", "op": "eq", "value": "male", "label": "Boy student"},
+      {"field": "school", "op": "in", "value": ["government", "aided_tamil"], "label": "Classes 6-12 in a Government school, or a Government-Aided school in Tamil medium"},
+      {"field": "continuous", "op": "eq", "value": "yes", "label": "Studied there continuously"},
+      {"field": "higher_ed", "op": "eq", "value": "yes", "label": "Now in higher education"}
+    ],
+    "review_if": {"field": "gender", "value": "transgender", "note": "Transgender students have been reported as included with relaxed conditions. Confirm with the department."},
+    "documents": ["Aadhaar", "School transfer certificate / school study proof", "College bonafide certificate", "Bank passbook"],
+    "source": {"title": "TN Institute of Labour Studies - Schemes", "url": "https://tils.tn.gov.in/schemes", "checked": "2026-12-24"}
+  },
+  {
+    "id": "cmchis",
+    "name": "CM Comprehensive Health Insurance (CMCHIS)",
+    "benefit": "Cashless health cover for eligible families",
+    "rules": [
+      {"field": "resident", "op": "eq", "value": "yes", "label": "Tamil Nadu resident"},
+      {"field": "family_card", "op": "eq", "value": "yes", "label": "Name is in the family (ration) card"},
+      {"field": "income", "op": "lt", "value": 120000, "label": "Annual family income below Rs 1,20,000"}
+    ],
+    "review_if": {"field": "special_case", "value": "yes", "note": "Age 70+ or disability: separate provisions may apply without this income limit. Confirm with the department."},
+    "documents": ["Family card", "Aadhaar", "Income certificate from VAO / Revenue authority"],
+    "source": {"title": "UMANG (Government of India) - CMCHIS", "url": "https://web.umang.gov.in/landing/scheme/detail/chief-ministers-comprehensive-health-insurance-scheme_cmchis.html", "checked": "2026-12-24"}
+  }
+]

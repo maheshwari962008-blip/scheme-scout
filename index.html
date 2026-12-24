@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scheme Scout</title>
+<style>
+  body{font-family:system-ui,sans-serif;max-width:640px;margin:0 auto;padding:16px;background:#f4f7f6;color:#17302a}
+  h1{color:#0b6b53;margin-bottom:4px}
+  form,#result{background:#fff;border-radius:12px;padding:16px;margin-top:16px;box-shadow:0 1px 4px #0002}
+  label{display:block;margin-top:12px;font-weight:600}
+  select,input,button{width:100%;box-sizing:border-box;padding:10px;margin-top:4px;font-size:1rem;border:1px solid #bbb;border-radius:8px}
+  button{background:#0b6b53;color:#fff;border:0;margin-top:16px;cursor:pointer}
+  small{color:#555}
+</style>
+</head>
+<body>
+<h1>Scheme Scout</h1>
+<p>Tamil Nadu scheme eligibility explorer · தமிழ்நாடு அரசுத் திட்டங்கள்</p>
+<small>Preliminary guidance only. Not a government portal. The department decides final eligibility.<br>
+If AI explanation is enabled, your check result is sent to Google Gemini. Nothing is saved by this app.</small>
+
+<form id="form">
+  <label>Scheme
+    <select name="scheme_id">{% for s in schemes %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}</select>
+  </label>
+  <label>Explanation language
+    <select name="language"><option value="en">English</option><option value="ta">தமிழ்</option></select>
+  </label>
+
+  <div data-for="pudhumai_penn tamil_pudhalvan">
+    <label>Gender<select name="gender"><option value="">Not sure</option><option value="female">Female</option><option value="male">Male</option><option value="transgender">Transgender</option></select></label>
+    <label>School in classes 6-12<select name="school"><option value="">Not sure</option><option value="government">Government school</option><option value="aided_tamil">Govt-aided, Tamil medium</option><option value="aided_other">Govt-aided, other medium</option><option value="private">Private school</option></select></label>
+    <label>Studied there continuously?<select name="continuous"><option value="">Not sure</option><option value="yes">Yes</option><option value="no">No</option></select></label>
+    <label>Now in higher education?<select name="higher_ed"><option value="">Not sure</option><option value="yes">Yes</option><option value="no">No</option></select></label>
+  </div>
+
+  <div data-for="cmchis">
+    <label>Tamil Nadu resident?<select name="resident"><option value="">Not sure</option><option value="yes">Yes</option><option value="no">No</option></select></label>
+    <label>Name in family (ration) card?<select name="family_card"><option value="">Not sure</option><option value="yes">Yes</option><option value="no">No</option></select></label>
+    <label>Annual family income (Rs)<input name="income" type="number" min="0"></label>
+    <label>Age 70+ or person with disability?<select name="special_case"><option value="">Prefer not to say</option><option value="yes">Yes</option><option value="no">No</option></select></label>
+  </div>
+  <button>Check eligibility</button>
+</form>
+
+<div id="result" hidden aria-live="polite"></div>
+
+<script>
+const form = document.getElementById('form'), box = document.getElementById('result');
+function toggle(){
+  document.querySelectorAll('[data-for]').forEach(d =>
+    d.hidden = !d.dataset.for.split(' ').includes(form.scheme_id.value));
+  box.hidden = true;
+}
+form.scheme_id.onchange = toggle; toggle();
+
+function add(tag, text){ const e = document.createElement(tag); e.textContent = text; box.appendChild(e); return e; }
+
+form.onsubmit = async ev => {
+  ev.preventDefault();
+  const data = Object.fromEntries(new FormData(form));
+  const {scheme_id, language, ...profile} = data;
+  box.hidden = false; box.textContent = 'Checking...';
+  try {
+    const res = await fetch('/api/check', {method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({scheme_id, language, profile})});
+    if (!res.ok) throw new Error();
+    const r = await res.json();
+    box.textContent = '';
+    add('h2', {ELIGIBLE:'✅ Likely eligible', NOT_ELIGIBLE:'❌ Not eligible',
+               MORE_INFORMATION_NEEDED:'❓ More information needed'}[r.status]);
+    if (r.note) add('p', r.note);
+    if (r.explanation) add('p', r.explanation);
+    r.criteria.forEach(c => add('p', `${c.state}: ${c.label}`));
+    add('h3', 'Documents to keep ready (indicative)');
+    r.documents.forEach(d => add('p', '• ' + d));
+    const a = add('a', `Source: ${r.source.title} (checked ${r.source.checked})`);
+    a.href = r.source.url; a.target = '_blank'; a.rel = 'noopener';
+  } catch { box.textContent = 'Could not check. Please try again.'; }
+};
+</script>
+</body>
+</html>
